@@ -1,0 +1,67 @@
+:root {
+    --primary: #2f5bea;
+    --primary-dark: #1f43b8;
+    --bg: #f4f6fb;
+    --text: #1e2a3b;
+    --success: #1f9d63;
+    --danger: #d64545;
+    --warning: #e8a317;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", Tahoma, sans-serif;
+}
+
+.navbar-qcm {
+    background: var(--primary);
+}
+.navbar-qcm .navbar-brand,
+.navbar-qcm .nav-link {
+    color: #fff;
+}
+.navbar-qcm .nav-link:hover {
+    opacity: .8;
+}
+
+.btn-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+}
+.btn-primary:hover {
+    background: var(--primary-dark);
+    border-color: var(--primary-dark);
+}
+
+.card-qcm {
+    border: 0;
+    border-radius: 14px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .06);
+}
+
+.login-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.login-card {
+    width: 100%;
+    max-width: 420px;
+    padding: 2rem;
+}
+.login-logo {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--primary);
+    text-align: center;
+    margin-bottom: 1.5rem;
+}
+
+footer.footer-qcm {
+    text-align: center;
+    padding: 1rem;
+    color: #7a869a;
+    font-size: .85rem;
+}
