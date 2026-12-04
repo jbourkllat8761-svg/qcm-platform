@@ -31,4 +31,39 @@ Route::get('/etudiant/dashboard', function () {
     ];
     return view('etudiant.dashboard', compact('qcms'));
 });
+use Illuminate\Http\Request;
 
+Route::get('/etudiant/qcm/{id}', function ($id) {
+    $qcm = [
+        'id' => $id,
+        'titre' => 'Examen Java',
+        'type' => 'Examen',
+        'duree' => 1, // en minutes (null = pas de timer, pour un exercice)
+        'questions' => [
+            ['id' => 1, 'texte' => 'Quel mot-clé permet d\'hériter d\'une classe en Java ?', 'options' => [
+                ['id' => 1, 'texte' => 'extends'],
+                ['id' => 2, 'texte' => 'implements'],
+                ['id' => 3, 'texte' => 'inherits'],
+                ['id' => 4, 'texte' => 'super'],
+            ]],
+            ['id' => 2, 'texte' => 'Quelle méthode est le point d\'entrée d\'un programme Java ?', 'options' => [
+                ['id' => 5, 'texte' => 'start()'],
+                ['id' => 6, 'texte' => 'main()'],
+                ['id' => 7, 'texte' => 'run()'],
+            ]],
+            ['id' => 3, 'texte' => 'Quel type permet de stocker un nombre décimal ?', 'options' => [
+                ['id' => 8, 'texte' => 'int'],
+                ['id' => 9, 'texte' => 'boolean'],
+                ['id' => 10, 'texte' => 'double'],
+                ['id' => 11, 'texte' => 'char'],
+            ]],
+        ],
+    ];
+    return view('etudiant.passer-qcm', compact('qcm'));
+});
+
+Route::post('/etudiant/qcm/{id}/soumettre', function (Request $request, $id) {
+    // Temporaire : P3 fera la vraie correction
+    return redirect('/etudiant/dashboard')
+        ->with('success', 'QCM soumis ! Réponses : ' . json_encode($request->input('answers')));
+});

@@ -34,7 +34,7 @@
                 </p>
 
                 @if($q['statut'] === 'disponible')
-                    <a href="#" class="btn btn-primary">Commencer</a>
+                   <a href="/etudiant/qcm/{{ $q['id'] }}" class="btn btn-primary">Commencer</a>
                 @elseif($q['statut'] === 'termine')
                     <a href="#" class="btn btn-outline-secondary">Voir le résultat</a>
                 @else

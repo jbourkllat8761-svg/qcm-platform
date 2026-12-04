@@ -95,3 +95,57 @@ footer.footer-qcm {
 .qcm-card .btn {
     margin-top: auto;
 }
+.timer-box {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--primary);
+    background: #fff;
+    border-radius: 10px;
+    padding: .3rem .9rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .08);
+}
+.timer-box.danger {
+    color: #fff;
+    background: var(--danger);
+}
+
+.option-item {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .85rem 1rem;
+    margin-bottom: .6rem;
+    border: 2px solid #e3e8f2;
+    border-radius: 12px;
+    cursor: pointer;
+    background: #fff;
+    transition: .15s;
+}
+.option-item:hover {
+    border-color: var(--primary);
+}
+.option-item:has(input:checked) {
+    border-color: var(--primary);
+    background: #eaf0ff;
+}
+
+.q-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: .4rem;
+}
+.q-grid-btn {
+    border: 1px solid #cfd6e4;
+    background: #fff;
+    border-radius: 8px;
+    padding: .4rem 0;
+    font-weight: 600;
+}
+.q-grid-btn.answered {
+    background: var(--success);
+    border-color: var(--success);
+    color: #fff;
+}
+.q-grid-btn.current {
+    outline: 3px solid var(--primary);
+}
