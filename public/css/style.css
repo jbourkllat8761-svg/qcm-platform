@@ -149,3 +149,15 @@ footer.footer-qcm {
 .q-grid-btn.current {
     outline: 3px solid var(--primary);
 }
+.exam-protected {
+    user-select: none;
+    -webkit-user-select: none;
+}
+.fraud-badge {
+    background: #fff3cd;
+    color: #8a6100;
+    border-radius: 10px;
+    padding: .3rem .8rem;
+    font-weight: 600;
+    font-size: .9rem;
+}

@@ -10,13 +10,18 @@
 <form id="qcmForm" method="POST" action="/etudiant/qcm/{{ $qcm['id'] }}/soumettre">
     @csrf
 
-    {{-- En-tête : titre + timer --}}
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h4 class="mb-0">{{ $qcm['titre'] }}</h4>
+   {{-- En-tête : titre + timer --}}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">{{ $qcm['titre'] }}</h4>
+    <div class="d-flex gap-2 align-items-center">
+        @if($qcm['type'] === 'Examen')
+            <span id="warningBadge" class="fraud-badge">⚠ Avertissements : 0</span>
+        @endif
         @if($qcm['duree'])
             <div id="timer" class="timer-box">--:--</div>
         @endif
     </div>
+</div>
 
     {{-- Barre de progression --}}
     <div class="progress mb-4" style="height: 10px;">
@@ -96,6 +101,23 @@
         </div>
     </div>
 </div>
+@if($qcm['type'] === 'Examen')
+<div class="modal fade" id="warningModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-warning">
+                <h5 class="modal-title">⚠ Attention</h5>
+            </div>
+            <div class="modal-body">
+                <p id="warningText" class="mb-0"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">J'ai compris</button>
+            </div>
+        </div>
+    </div>
+</div>
+@endif
 @endsection
 
 @push('scripts')
@@ -168,7 +190,96 @@
             }
         }, 1000);
     }
+     // ===== Anti-fraude (examens uniquement) =====
+@if($qcm['type'] === 'Examen')
+(function () {
+    const MAX_WARNINGS = 3;
+    let warnings = 0;
+    let lastEventAt = 0;
+    const badge = document.getElementById('warningBadge');
+    const warningModal = new bootstrap.Modal(document.getElementById('warningModal'));
+    const warningText = document.getElementById('warningText');
+    const csrf = document.querySelector('meta[name="csrf-token"]').content;
 
+    document.querySelector('main').classList.add('exam-protected');
+
+    // 1) Envoi de l'événement au serveur (P3 l'enregistrera)
+    function logEvent(type) {
+        fetch('/etudiant/qcm/{{ $qcm['id'] }}/evenement', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': csrf,
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify({ type: type, at: new Date().toISOString() })
+        }).catch(() => {}); // on ignore les erreurs réseau
+    }
+
+    // 2) Avertissement
+    function warn(type, message) {
+        // Anti-doublon : blur + visibilitychange arrivent presque ensemble
+        const now = Date.now();
+        if (now - lastEventAt < 1500) return;
+        lastEventAt = now;
+
+        warnings++;
+        badge.textContent = '⚠ Avertissements : ' + warnings;
+        logEvent(type);
+
+        if (warnings >= MAX_WARNINGS) {
+            warningText.textContent = 'Nombre maximum d\'avertissements atteint. Votre examen va être soumis.';
+            warningModal.show();
+            setTimeout(() => {
+                document.getElementById('autoSubmit').value = '1';
+                form.submit();
+            }, 2500);
+        } else {
+            warningText.textContent = message + ' (' + warnings + '/' + MAX_WARNINGS + ')';
+            warningModal.show();
+        }
+    }
+
+    // 3) Sortie de la page / changement d'onglet
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) warn('tab_hidden', 'Vous avez quitté la page de l\'examen.');
+    });
+    window.addEventListener('blur', () => {
+        warn('window_blur', 'La fenêtre de l\'examen a perdu le focus.');
+    });
+
+    // 4) Blocage copier / coller / couper / clic droit / glisser
+    ['copy', 'cut', 'paste', 'contextmenu', 'dragstart', 'selectstart'].forEach(evt => {
+        document.addEventListener(evt, e => {
+            e.preventDefault();
+            if (evt !== 'selectstart' && evt !== 'dragstart') logEvent(evt);
+        });
+    });
+
+    // 5) Raccourcis clavier
+    document.addEventListener('keydown', e => {
+        const k = e.key.toLowerCase();
+        const blocked =
+            (e.ctrlKey && ['c', 'v', 'x', 'a', 'p', 's', 'u'].includes(k)) ||
+            e.key === 'F12' ||
+            e.key === 'PrintScreen' ||
+            (e.ctrlKey && e.shiftKey && ['i', 'j', 'c'].includes(k));
+        if (blocked) {
+            e.preventDefault();
+            logEvent('shortcut_' + k);
+        }
+    });
+
+    // 6) Confirmation avant de fermer/rafraîchir la page
+    window.addEventListener('beforeunload', e => {
+        if (!form.dataset.submitting) {
+            e.preventDefault();
+            e.returnValue = '';
+        }
+    });
+    form.addEventListener('submit', () => { form.dataset.submitting = '1'; });
+})();
+@endif
     refresh();
 </script>
 @endpush

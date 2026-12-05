@@ -67,3 +67,8 @@ Route::post('/etudiant/qcm/{id}/soumettre', function (Request $request, $id) {
     return redirect('/etudiant/dashboard')
         ->with('success', 'QCM soumis ! Réponses : ' . json_encode($request->input('answers')));
 });
+Route::post('/etudiant/qcm/{id}/evenement', function (Request $request, $id) {
+    // Temporaire : P3 enregistrera ça dans la base
+    \Log::info('Événement examen', ['qcm' => $id, 'data' => $request->all()]);
+    return response()->json(['ok' => true]);
+});
