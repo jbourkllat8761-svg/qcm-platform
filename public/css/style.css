@@ -241,3 +241,43 @@ footer.footer-qcm {
     padding: .5rem .8rem;
     margin-bottom: .4rem;
 }
+/* ===== Pages d'erreur ===== */
+.error-code {
+    font-size: 5rem;
+    font-weight: 800;
+    color: var(--primary);
+    line-height: 1;
+    margin-bottom: .5rem;
+}
+
+/* ===== Navbar : lien actif ===== */
+.navbar-qcm .nav-link.active {
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 6px;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+    main.container { padding-left: .75rem; padding-right: .75rem; }
+    h3 { font-size: 1.3rem; }
+    .stat-card .stat-number { font-size: 1.5rem; }
+    .score-circle { width: 120px; height: 120px; border-width: 8px; }
+    .score-circle .score-value { font-size: 1.7rem; }
+}
+
+@media (max-width: 576px) {
+    .login-card { padding: 1.25rem; margin: 0 .75rem; }
+    .option-item { padding: .7rem .8rem; }
+    .q-grid { grid-template-columns: repeat(6, 1fr); }
+    .card-body { padding: 1rem; }
+}
+
+/* Timer toujours visible pendant le défilement sur mobile */
+@media (max-width: 992px) {
+    .timer-box {
+        position: sticky;
+        top: .5rem;
+        z-index: 10;
+    }
+}

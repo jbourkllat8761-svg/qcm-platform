@@ -11,5 +11,7 @@
     <div class="login-wrapper">
         @yield('content')
     </div>
+        @include('partials.loading')
+</body>
 </body>
 </html>
