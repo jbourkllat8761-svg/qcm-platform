@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Log;
 Route::get('/', function () {
     return redirect('/login');
 });
@@ -69,6 +70,21 @@ Route::post('/etudiant/qcm/{id}/soumettre', function (Request $request, $id) {
 });
 Route::post('/etudiant/qcm/{id}/evenement', function (Request $request, $id) {
     // Temporaire : P3 enregistrera ça dans la base
-    \Log::info('Événement examen', ['qcm' => $id, 'data' => $request->all()]);
+    Log::info('Événement examen', ['qcm' => $id, 'data' => $request->all()]);
     return response()->json(['ok' => true]);
+});
+Route::get('/professeur/qcm/create', function () {
+    $etudiants = [
+        ['id' => 1, 'nom' => 'Aya Benali',     'email' => 'aya.benali@est.ma'],
+        ['id' => 2, 'nom' => 'Youssef Idrissi', 'email' => 'youssef.idrissi@est.ma'],
+        ['id' => 3, 'nom' => 'Salma Fassi',    'email' => 'salma.fassi@est.ma'],
+        ['id' => 4, 'nom' => 'Omar Alaoui',    'email' => 'omar.alaoui@est.ma'],
+    ];
+    return view('professeur.creer-qcm', compact('etudiants'));
+});
+
+Route::post('/professeur/qcm', function (Request $request) {
+    // Temporaire : P2 fera la vraie validation + sauvegarde
+    Log::info('Nouveau QCM', $request->all());
+    return redirect('/professeur/dashboard')->with('success', 'QCM créé (test) !');
 });

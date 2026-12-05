@@ -161,3 +161,36 @@ footer.footer-qcm {
     font-weight: 600;
     font-size: .9rem;
 }
+.section-title {
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 1rem;
+}
+.question-card {
+    border: 2px solid #e3e8f2;
+    border-radius: 12px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    background: #fff;
+}
+.question-card .q-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: .75rem;
+}
+.students-box {
+    max-height: 260px;
+    overflow-y: auto;
+    border: 1px solid #e3e8f2;
+    border-radius: 10px;
+    padding: .5rem .75rem;
+    background: #fff;
+}
+.total-box {
+    background: #eaf0ff;
+    border-radius: 10px;
+    padding: .6rem 1rem;
+    font-weight: 700;
+    color: var(--primary);
+}

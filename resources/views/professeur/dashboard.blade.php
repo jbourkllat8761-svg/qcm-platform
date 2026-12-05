@@ -4,7 +4,7 @@
 
 @section('nav-links')
     <li class="nav-item"><a class="nav-link" href="/professeur/dashboard">Dashboard</a></li>
-    <li class="nav-item"><a class="nav-link" href="#">Ajouter un QCM</a></li>
+    <li class="nav-item"><a class="nav-link" href="/professeur/qcm/create">Ajouter un QCM</a></li>
     <li class="nav-item"><a class="nav-link" href="#">Mes QCM</a></li>
     <li class="nav-item"><a class="nav-link" href="#">Résultats</a></li>
 @endsection
@@ -42,7 +42,7 @@
 
 {{-- Actions rapides --}}
 <div class="d-flex flex-wrap gap-2 mb-4">
-    <a href="#" class="btn btn-primary">+ Ajouter un QCM</a>
+     <a href="/professeur/qcm/create" class="btn btn-primary">+ Ajouter un QCM</a>
     <a href="#" class="btn btn-outline-primary">Mes QCM</a>
     <a href="#" class="btn btn-outline-primary">Gérer les questions</a>
     <a href="#" class="btn btn-outline-primary">Résultats des étudiants</a>
