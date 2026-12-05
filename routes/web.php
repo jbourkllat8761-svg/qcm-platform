@@ -65,8 +65,7 @@ Route::get('/etudiant/qcm/{id}', function ($id) {
 
 Route::post('/etudiant/qcm/{id}/soumettre', function (Request $request, $id) {
     // Temporaire : P3 fera la vraie correction
-    return redirect('/etudiant/dashboard')
-        ->with('success', 'QCM soumis ! Réponses : ' . json_encode($request->input('answers')));
+    return redirect('/etudiant/qcm/' . $id . '/resultat');
 });
 Route::post('/etudiant/qcm/{id}/evenement', function (Request $request, $id) {
     // Temporaire : P3 enregistrera ça dans la base
@@ -87,4 +86,56 @@ Route::post('/professeur/qcm', function (Request $request) {
     // Temporaire : P2 fera la vraie validation + sauvegarde
     Log::info('Nouveau QCM', $request->all());
     return redirect('/professeur/dashboard')->with('success', 'QCM créé (test) !');
+});
+Route::get('/professeur/resultats', function () {
+    $qcm = ['id' => 1, 'titre' => 'Examen Java', 'note_totale' => 20];
+
+    $resultats = [
+        ['nom' => 'Aya Benali',      'email' => 'aya.benali@est.ma',      'note' => 16,   'bonnes' => 8, 'total' => 10, 'statut' => 'Terminé'],
+        ['nom' => 'Youssef Idrissi', 'email' => 'youssef.idrissi@est.ma', 'note' => 9.5,  'bonnes' => 5, 'total' => 10, 'statut' => 'Terminé'],
+        ['nom' => 'Salma Fassi',     'email' => 'salma.fassi@est.ma',     'note' => 19,   'bonnes' => 9, 'total' => 10, 'statut' => 'Terminé'],
+        ['nom' => 'Omar Alaoui',     'email' => 'omar.alaoui@est.ma',     'note' => null, 'bonnes' => 0, 'total' => 10, 'statut' => 'Non terminé'],
+    ];
+
+    $mesQcm = [
+        ['id' => 1, 'titre' => 'Examen Java'],
+        ['id' => 2, 'titre' => 'QCM 1 Laravel'],
+        ['id' => 3, 'titre' => 'QCM Réseaux'],
+    ];
+
+    return view('professeur.resultats', compact('qcm', 'resultats', 'mesQcm'));
+});
+
+Route::get('/etudiant/qcm/{id}/resultat', function ($id) {
+    // Test : id 1 = Examen, autre = Exercice
+    $type = ($id == 1) ? 'Examen' : 'Exercice';
+
+    $resultat = [
+        'titre' => $type === 'Examen' ? 'Examen Java' : 'QCM 1 Laravel',
+        'type' => $type,
+        'note' => 16,
+        'note_totale' => 20,
+        'bonnes' => 8,
+        'total' => 10,
+        'afficher_corrections' => ($type === 'Exercice'),
+        'corrections' => [
+            [
+                'texte' => 'Quel mot-clé permet d\'hériter d\'une classe en Java ?',
+                'options' => ['extends', 'implements', 'inherits', 'super'],
+                'choix' => 0, 'correcte' => 0,
+            ],
+            [
+                'texte' => 'Quelle méthode est le point d\'entrée d\'un programme Java ?',
+                'options' => ['start()', 'main()', 'run()'],
+                'choix' => 2, 'correcte' => 1,
+            ],
+            [
+                'texte' => 'Quel type permet de stocker un nombre décimal ?',
+                'options' => ['int', 'boolean', 'double', 'char'],
+                'choix' => 2, 'correcte' => 2,
+            ],
+        ],
+    ];
+
+    return view('etudiant.resultat', compact('resultat'));
 });

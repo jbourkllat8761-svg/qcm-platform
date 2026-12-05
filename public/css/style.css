@@ -194,3 +194,50 @@ footer.footer-qcm {
     font-weight: 700;
     color: var(--primary);
 }
+.score-circle {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    border: 10px solid var(--primary);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1rem;
+    background: #fff;
+}
+.score-circle .score-value {
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--primary);
+    line-height: 1;
+}
+.score-circle .score-total {
+    color: #7a869a;
+    font-size: .9rem;
+}
+.score-circle.pass { border-color: var(--success); }
+.score-circle.pass .score-value { color: var(--success); }
+.score-circle.fail { border-color: var(--danger); }
+.score-circle.fail .score-value { color: var(--danger); }
+
+.answer-correct {
+    border: 2px solid var(--success);
+    background: #e8f7ef;
+    border-radius: 10px;
+    padding: .5rem .8rem;
+    margin-bottom: .4rem;
+}
+.answer-wrong {
+    border: 2px solid var(--danger);
+    background: #fdecec;
+    border-radius: 10px;
+    padding: .5rem .8rem;
+    margin-bottom: .4rem;
+}
+.answer-neutral {
+    border: 2px solid #e3e8f2;
+    border-radius: 10px;
+    padding: .5rem .8rem;
+    margin-bottom: .4rem;
+}

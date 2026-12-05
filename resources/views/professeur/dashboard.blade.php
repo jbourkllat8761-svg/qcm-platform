@@ -6,7 +6,7 @@
     <li class="nav-item"><a class="nav-link" href="/professeur/dashboard">Dashboard</a></li>
     <li class="nav-item"><a class="nav-link" href="/professeur/qcm/create">Ajouter un QCM</a></li>
     <li class="nav-item"><a class="nav-link" href="#">Mes QCM</a></li>
-    <li class="nav-item"><a class="nav-link" href="#">Résultats</a></li>
+    <li class="nav-item"><a class="nav-link" href="/professeur/resultats">Résultats</a></li>
 @endsection
 
 @section('content')
@@ -45,7 +45,7 @@
      <a href="/professeur/qcm/create" class="btn btn-primary">+ Ajouter un QCM</a>
     <a href="#" class="btn btn-outline-primary">Mes QCM</a>
     <a href="#" class="btn btn-outline-primary">Gérer les questions</a>
-    <a href="#" class="btn btn-outline-primary">Résultats des étudiants</a>
+    <a href="/professeur/resultats" class="btn btn-outline-primary">Résultats des étudiants</a>
 </div>
 
 {{-- Tableau Mes QCM --}}
@@ -78,7 +78,7 @@
                         <td>{{ $q['participants'] }}</td>
                         <td>
                             <a href="#" class="btn btn-sm btn-outline-primary">Modifier</a>
-                            <a href="#" class="btn btn-sm btn-outline-secondary">Résultats</a>
+                            <a href="/professeur/resultats" class="btn btn-sm btn-outline-secondary">Résultats</a>
                         </td>
                     </tr>
                     @empty
