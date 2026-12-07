@@ -15,7 +15,7 @@
     <div class="f-header-left">
         <div class="s-hero-ico"><i class="bi bi-file-earmark-plus-fill"></i></div>
         <div>
-            <h1>Créer un <span>QCM</span></h1>
+            <h1>{{ isset($qcm) ? 'Modifier' : 'Créer' }} un <span>QCM</span></h1>
             <p>Concevez facilement votre questionnaire</p>
         </div>
     </div>
@@ -35,8 +35,10 @@
     </svg>
 </div>
 
-<form id="qcmCreateForm" method="POST" action="/professeur/qcm">
+<form id="qcmCreateForm" method="POST"
+      action="{{ isset($qcm) ? '/professeur/qcm/'.$qcm['id'] : '/professeur/qcm' }}">
     @csrf
+    @if(isset($qcm)) @method('PUT') @endif
 
     {{-- A. Informations générales --}}
     <div class="f-section">
@@ -45,18 +47,18 @@
         <div class="row g-4">
             <div class="col-md-4">
                 <label class="f-label"><i class="bi bi-pencil-fill"></i> Titre <span class="req">*</span></label>
-                <input type="text" name="titre" class="f-input" placeholder="Ex: Mathématiques - Chapitre 1" required>
+                <input type="text" name="titre" class="f-input" placeholder="Ex: Mathématiques - Chapitre 1"
+       value="{{ $qcm['titre'] ?? '' }}" required>
             </div>
             <div class="col-md-4">
                 <label class="f-label"><i class="bi bi-layers-fill"></i> Matière <span class="req">*</span></label>
                 <select name="matiere" class="f-input" required>
-                    <option value="" selected disabled>Sélectionner une matière</option>
-                    <option>Java</option>
-                    <option>Laravel</option>
-                    <option>Réseaux</option>
-                    <option>Base de données</option>
-                    <option>Développement Web</option>
-                    <option>Autre</option>
+                   <option value="" disabled {{ isset($qcm) ? '' : 'selected' }}>Sélectionner une matière</option>
+                   @foreach(['Java', 'Laravel', 'Réseaux', 'Base de données', 'Développement Web', 'Autre'] as $m)
+                       <option value="{{ $m }}" {{ ($qcm['matiere'] ?? '') === $m ? 'selected' : '' }}>{{ $m }}</option>
+                   @endforeach 
+                   <option value="Exercice" {{ ($qcm['type'] ?? '') === 'Exercice' ? 'selected' : '' }}>Pratique (Exercice)</option>
+                   <option value="Examen" {{ ($qcm['type'] ?? '') === 'Examen' ? 'selected' : '' }}>Examen</option>
                 </select>
             </div>
             <div class="col-md-4">
@@ -69,7 +71,7 @@
             <div class="col-12">
                 <label class="f-label"><i class="bi bi-file-text-fill"></i> Description</label>
                 <textarea name="description" id="descInput" rows="3" maxlength="500" class="f-input"
-                          placeholder="Décrivez votre QCM..."></textarea>
+                       placeholder="Décrivez votre QCM...">{{ $qcm['description'] ?? '' }}</textarea>
                 <div class="f-counter"><span id="descCount">0</span>/500</div>
             </div>
         </div>
@@ -94,21 +96,21 @@
                 <label class="f-label">Durée (minutes) <span class="req" id="dureeReq">*</span></label>
                 <div class="f-icon-wrap">
                     <i class="bi bi-stopwatch"></i>
-                    <input type="number" min="1" name="duree" id="dureeInput" class="f-input" value="60">
+                    <input type="number" min="1" name="duree" id="dureeInput" class="f-input" value="{{ $qcm['duree'] ?? 60 }}">
                 </div>
             </div>
             <div class="col-md-4">
                 <label class="f-label">Date d'ouverture</label>
                 <div class="f-icon-wrap">
                     <i class="bi bi-calendar3"></i>
-                    <input type="datetime-local" name="date_debut" id="dateDebut" class="f-input">
+                    <input type="datetime-local" name="date_debut" id="dateDebut" class="f-input" value="{{ $qcm['date_debut'] ?? '' }}">
                 </div>
             </div>
             <div class="col-md-4">
                 <label class="f-label">Date de fermeture</label>
                 <div class="f-icon-wrap">
                     <i class="bi bi-calendar3"></i>
-                    <input type="datetime-local" name="date_fin" id="dateFin" class="f-input">
+                    <input type="datetime-local" name="date_fin" id="dateFin" class="f-input" value="{{ $qcm['date_fin'] ?? '' }}">
                 </div>
             </div>
             <div class="col-md-4">
@@ -160,7 +162,7 @@
             @foreach($etudiants as $e)
             <div class="form-check student-row" data-search="{{ strtolower($e['nom'].' '.$e['email']) }}">
                 <input type="checkbox" class="form-check-input student-check"
-                       name="etudiants[]" value="{{ $e['id'] }}" id="etu{{ $e['id'] }}">
+                       name="etudiants[]" value="{{ $e['id'] }}" id="etu{{ $e['id'] }}" {{ in_array($e['id'], $qcm['etudiants'] ?? []) ? 'checked' : '' }}>
                 <label class="form-check-label" for="etu{{ $e['id'] }}">
                     {{ $e['nom'] }} <small>({{ $e['email'] }})</small>
                 </label>
@@ -222,7 +224,7 @@
         </div>`;
     }
 
-    function addQuestion() {
+    function addQuestion(data = null) {
         const qi = qCounter++;
         const div = document.createElement('div');
         div.className = 'q-card';
@@ -251,7 +253,7 @@
             <small style="color:#b9a8e8">Cochez le rond de la bonne réponse.</small>
         `;
         container.appendChild(div);
-        addOption(div);
+                addOption(div);
         addOption(div);
         refreshQuestions();
     }
@@ -345,7 +347,14 @@
     });
 
     // ===== Initialisation =====
-    applyType();
-    addQuestion();
+        applyType();
+    const EXISTING = @json($qcm['questions'] ?? []);
+    if (EXISTING.length) {
+        EXISTING.forEach(q => addQuestion(q));
+    } else {
+        addQuestion();
+    }
+    desc.dispatchEvent(new Event('input'));
+    updateCount();
 </script>
 @endpush

@@ -105,14 +105,16 @@
                         </td>
                         <td>{{ $q['date'] }}</td>
                         <td>{{ $q['participants'] }}</td>
-                        <td class="text-nowrap">
-                            <a href="/professeur/resultats" class="btn-act btn-voir"><i class="bi bi-eye-fill"></i> Voir</a>
-                            <a href="#" class="btn-act btn-edit"><i class="bi bi-pencil-fill"></i> Modifier</a>
-                            <a href="#" class="btn-act btn-del"
-                               onclick="return confirm('Supprimer ce QCM ?')">
-                                <i class="bi bi-trash-fill"></i> Supprimer
-                            </a>
-                        </td>
+                       <td class="text-nowrap">
+                        <a href="/professeur/resultats" class="btn-act btn-voir"><i class="bi bi-eye-fill"></i> Voir</a>
+                        <a href="/professeur/qcm/{{ $q['id'] }}/edit" class="btn-act btn-edit"><i class="bi bi-pencil-fill"></i> Modifier</a>
+                        <form method="POST" action="/professeur/qcm/{{ $q['id'] }}" class="d-inline"
+                            onsubmit="return confirm('Supprimer ce QCM ?')">
+                          @csrf
+                          @method('DELETE')
+                          <button type="submit" class="btn-act btn-del"><i class="bi bi-trash-fill"></i> Supprimer</button>
+                        </form>
+                       </td>
                     </tr>
                     @empty
                     <tr>

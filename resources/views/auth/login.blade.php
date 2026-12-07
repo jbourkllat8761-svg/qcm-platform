@@ -244,6 +244,13 @@
             animation: spin .7s linear infinite;
         }
         @keyframes spin { to { transform: rotate(360deg); } }
+        .mode-tag {
+           text-align: center;
+           margin-bottom: 1rem;
+           font-weight: 600;
+           color: var(--accent);
+       }
+       .reg-only { display: none; }
     </style>
 </head>
 <body>
@@ -303,8 +310,27 @@
 
         {{-- Formulaire --}}
         <div class="login-box">
-            <form method="POST" action="/login" id="loginForm">
-                @csrf
+            <form method="POST"
+      action="{{ request()->is('admin/*') ? '/admin/login' : '/login' }}"
+      id="loginForm">
+    @csrf
+    @if(request()->is('admin/*'))
+    <div style="text-align:center;margin-bottom:1rem;font-weight:600;color:var(--accent)">
+        Espace administrateur
+    </div>
+@endif
+
+    
+
+    {{-- Nom (inscription uniquement) --}}
+    <div class="field reg-only">
+        <div class="input-wrap">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                <circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/>
+            </svg>
+            <input type="text" name="name" placeholder="Nom complet">
+        </div>
+    </div>
 
                 {{-- Email --}}
                 <div class="field">
@@ -341,22 +367,37 @@
                         <div class="error-msg">{{ $message }}</div>
                     @enderror
                 </div>
-
+                 {{-- Confirmation (inscription uniquement) --}}
+<div class="field reg-only">
+    <div class="input-wrap">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+            <rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>
+        </svg>
+        <input type="password" name="password_confirmation" placeholder="Confirmer le mot de passe">
+    </div>
+</div>
                 <button type="submit" class="btn-login" id="loginBtn">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/>
                         <path d="M10 17l5-5-5-5M15 12H3"/>
                     </svg>
-                    <span>SE CONNECTER</span>
+                    <span id="btnText">SE CONNECTER</span>
                 </button>
             </form>
 
             <div class="divider">Ou</div>
 
-            <p class="signup">
-                Vous n'avez pas de compte ?
-                <a href="#">S'inscrire</a>
-                </p>
+            @if(empty($admin))
+@unless(request()->is('admin/*'))
+<p class="signup">
+    Vous n'avez pas de compte ?
+    <a href="#">S'inscrire</a>
+</p>
+@endunless
+    <span id="modeQuestion">Vous n'avez pas de compte ?</span>
+    <a href="#" id="toggleMode">S'inscrire</a>
+</p>
+@endif
         </div>
 
         {{-- Slogan --}}
@@ -386,6 +427,22 @@
                 btn.innerHTML = '<span class="spin"></span><span>Connexion...</span>';
             }, 0);
         });
+        // Basculer Connexion <-> Inscription
+const toggleMode = document.getElementById('toggleMode');
+if (toggleMode) {
+    const formEl = document.getElementById('loginForm');
+    let register = false;
+    toggleMode.addEventListener('click', e => {
+        e.preventDefault();
+        register = !register;
+        document.querySelectorAll('.reg-only').forEach(el => el.style.display = register ? 'block' : 'none');
+        document.querySelectorAll('.reg-only input').forEach(i => i.required = register);
+        formEl.action = register ? '/register' : formEl.dataset.loginAction;
+        document.getElementById('btnText').textContent = register ? "S'INSCRIRE" : 'SE CONNECTER';
+        document.getElementById('modeQuestion').textContent = register ? 'Vous avez déjà un compte ?' : "Vous n'avez pas de compte ?";
+        toggleMode.textContent = register ? 'Se connecter' : "S'inscrire";
+    });
+}
     </script>
     </body>
     </html>

@@ -152,3 +152,62 @@ Route::post('/logout', function () {
     // TEMPORAIRE : P2 ajoutera la vraie déconnexion
     return redirect('/login');
 });
+// ===== Pages ajoutées =====
+
+// Modifier un QCM (même formulaire que la création, pré-rempli)
+Route::get('/professeur/qcm/{id}/edit', function ($id) {
+    $qcm = [
+        'id' => $id,
+        'titre' => 'Examen Java',
+        'matiere' => 'Java',
+        'type' => 'Examen',
+        'description' => 'Examen final du module Java.',
+        'duree' => 45,
+        'date_debut' => '2026-12-10T09:00',
+        'date_fin' => '2026-12-10T11:00',
+        'etudiants' => [1, 3],
+        'questions' => [
+            ['texte' => 'Quel mot-clé permet d\'hériter d\'une classe ?', 'note' => 2, 'correct' => 0,
+             'options' => ['extends', 'implements', 'inherits', 'super']],
+            ['texte' => 'Quelle méthode est le point d\'entrée ?', 'note' => 2, 'correct' => 1,
+             'options' => ['start()', 'main()', 'run()']],
+        ],
+    ];
+    $etudiants = [
+        ['id' => 1, 'nom' => 'Aya Benali',      'email' => 'aya.benali@est.ma'],
+        ['id' => 2, 'nom' => 'Youssef Idrissi', 'email' => 'youssef.idrissi@est.ma'],
+        ['id' => 3, 'nom' => 'Salma Fassi',     'email' => 'salma.fassi@est.ma'],
+        ['id' => 4, 'nom' => 'Omar Alaoui',     'email' => 'omar.alaoui@est.ma'],
+    ];
+    return view('professeur.creer-qcm', compact('qcm', 'etudiants'));
+});
+
+Route::put('/professeur/qcm/{id}', function (Request $request, $id) {
+    // Temporaire : P2 fera la vraie mise à jour
+    Log::info('QCM modifié', ['id' => $id, 'data' => $request->all()]);
+    return redirect('/professeur/dashboard')->with('success', 'QCM modifié (test) !');
+});
+
+// Supprimer un QCM
+Route::delete('/professeur/qcm/{id}', function ($id) {
+    // Temporaire : P2 fera la vraie suppression
+    return redirect('/professeur/dashboard')->with('success', 'QCM supprimé (test) !');
+});
+
+// Login admin + inscription (temporaires)
+Route::get('/admin/login', function () {
+    return view('auth.login', ['admin' => true]);
+});
+Route::post('/admin/login', function () {
+    return redirect('/professeur/dashboard');
+});
+Route::post('/register', function () {
+    // Temporaire : P2 créera le vrai compte
+    return redirect('/login');
+});
+
+// URLs de la colega : redirigées vers nos pages
+Route::get('/admin/dashboard', fn () => redirect('/professeur/dashboard'));
+Route::get('/admin/exams/create', fn () => redirect('/professeur/qcm/create'));
+Route::get('/admin/exams/{id}/edit', fn ($id) => redirect('/professeur/qcm/' . $id . '/edit'));
+Route::get('/admin/notes', fn () => redirect('/professeur/resultats'));
