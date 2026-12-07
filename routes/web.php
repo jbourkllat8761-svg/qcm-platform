@@ -1,5 +1,5 @@
 <?php
-
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Log;
 Route::get('/', function () {
@@ -9,11 +9,11 @@ Route::get('/login', function () {
     return view('auth.login');
 });
 Route::get('/professeur/dashboard', function () {
-    $stats = [
+       $stats = [
         'qcm' => 8,
-        'examens' => 3,
-        'exercices' => 5,
-        'participations' => 42,
+        'etudiants' => 3,
+        'participants' => 5,
+        'resultats' => 42,
     ];
     $qcms = [
         ['id' => 1, 'titre' => 'Examen Java',  'matiere' => 'Java',    'type' => 'Examen',   'date' => '10/12/2026', 'participants' => 18],
@@ -32,7 +32,7 @@ Route::get('/etudiant/dashboard', function () {
     ];
     return view('etudiant.dashboard', compact('qcms'));
 });
-use Illuminate\Http\Request;
+
 
 Route::get('/etudiant/qcm/{id}', function ($id) {
     $qcm = [
@@ -138,4 +138,17 @@ Route::get('/etudiant/qcm/{id}/resultat', function ($id) {
     ];
 
     return view('etudiant.resultat', compact('resultat'));
+});
+Route::post('/login', function (Request $request) {
+    // TEMPORAIRE (démo) : P2 le remplacera par la vraie authentification
+    // Si l'email contient "prof" -> dashboard professeur, sinon -> étudiant
+    if (str_contains(strtolower($request->email), 'prof')) {
+        return redirect('/professeur/dashboard');
+    }
+    return redirect('/etudiant/dashboard');
+});
+
+Route::post('/logout', function () {
+    // TEMPORAIRE : P2 ajoutera la vraie déconnexion
+    return redirect('/login');
 });
