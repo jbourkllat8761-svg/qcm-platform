@@ -1,12 +1,13 @@
-@extends('layouts.guest')
+@extends('layouts.neon-guest')
 
 @section('title', $code . ' - ' . $titre)
 
 @section('content')
-<div class="card card-qcm login-card text-center">
-    <div class="error-code">{{ $code }}</div>
-    <h4 class="mb-2">{{ $titre }}</h4>
-    <p class="text-muted mb-4">{{ $message }}</p>
-    <a href="/login" class="btn btn-primary">Retour à l'accueil</a>
+<div class="g-card">
+    <img class="g-logo" src="{{ asset('images/logo-full.png') }}" alt="EasyQCM">
+    <div class="g-code">{{ $code }}</div>
+    <h4>{{ $titre }}</h4>
+    <p>{{ $message }}</p>
+    <a href="/login" class="g-btn">Retour à l'accueil</a>
 </div>
 @endsection

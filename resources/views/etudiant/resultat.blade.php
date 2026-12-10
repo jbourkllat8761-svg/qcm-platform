@@ -1,9 +1,12 @@
-@extends('layouts.app')
+@extends('layouts.neon')
 
 @section('title', 'Mon résultat')
+@section('role', 'Étudiant')
+@section('role-label', 'Étudiante')
+@section('home', '/etudiant/dashboard')
 
-@section('nav-links')
-    <li class="nav-item"><a class="nav-link" href="/etudiant/dashboard">Mes QCM</a></li>
+@section('nav')
+    @include('partials.nav-etu-neon')
 @endsection
 
 @section('content')
@@ -11,66 +14,66 @@
     $reussi = $resultat['note'] >= $resultat['note_totale'] / 2;
 @endphp
 
+<a href="/etudiant/dashboard" class="n-back"><i class="bi bi-arrow-left"></i> Retour à mes QCM</a>
+
 <div class="row justify-content-center">
-    <div class="col-lg-8">
+    <div class="col-xl-8">
 
         {{-- Carte note --}}
-        <div class="card card-qcm mb-4">
-            <div class="card-body text-center p-4">
-                <span class="badge {{ $resultat['type'] === 'Examen' ? 'bg-danger' : 'bg-success' }} mb-2">
-                    {{ $resultat['type'] }}
-                </span>
-                <h4 class="mb-4">{{ $resultat['titre'] }}</h4>
+        <div class="n-panel mt-0 text-center py-4">
+            <span class="n-pill {{ $resultat['type'] === 'Examen' ? 'p-exam' : 'p-qcm' }}">{{ $resultat['type'] }}</span>
+            <h4 class="mt-2 mb-3">{{ $resultat['titre'] }}</h4>
 
-                <div class="score-circle {{ $reussi ? 'pass' : 'fail' }}">
-                    <div class="score-value">{{ $resultat['note'] }}</div>
-                    <div class="score-total">/ {{ $resultat['note_totale'] }}</div>
-                </div>
+            <div class="n-trophy {{ $reussi ? '' : 'fail' }}">
+                <i class="bi {{ $reussi ? 'bi-trophy-fill' : 'bi-emoji-neutral-fill' }}"></i>
+            </div>
 
-                <p class="mb-1">
-                    <strong>{{ $resultat['bonnes'] }}</strong> bonnes réponses sur {{ $resultat['total'] }}
-                </p>
-                <p class="{{ $reussi ? 'text-success' : 'text-danger' }} fw-semibold">
-                    {{ $reussi ? 'Félicitations, résultat satisfaisant !' : 'Résultat insuffisant, continuez vos efforts.' }}
-                </p>
+            <h3 class="mb-1">{{ $reussi ? 'Félicitations !' : 'Continuez vos efforts !' }}</h3>
+            <p style="color:var(--muted)">Vous avez obtenu :</p>
 
-                <div class="d-flex justify-content-center gap-2 mt-3">
-                    <a href="/etudiant/dashboard" class="btn btn-outline-primary">Retour à mes QCM</a>
-                    @if($resultat['type'] === 'Exercice')
-                        <a href="/etudiant/qcm/2" class="btn btn-primary">Refaire l'exercice</a>
-                    @endif
-                </div>
+            <div class="n-bigscore mb-2">
+                {{ $resultat['note'] }} <small>/ {{ $resultat['note_totale'] }}</small>
+            </div>
+            <p class="mb-4">
+                <b>{{ $resultat['bonnes'] }}</b> bonnes réponses sur {{ $resultat['total'] }}
+            </p>
+
+            <div class="d-flex justify-content-center flex-wrap gap-2">
+                <a href="/etudiant/dashboard" class="n-btn n-btn-outline">Retour à mes QCM</a>
+                @if($resultat['type'] === 'Exercice')
+                    <a href="/etudiant/qcm/2" class="n-btn"><i class="bi bi-arrow-repeat"></i> Refaire l'exercice</a>
+                @endif
             </div>
         </div>
 
         {{-- Corrections (exercice uniquement) --}}
         @if($resultat['afficher_corrections'])
-            <h5 class="mb-3">Correction détaillée</h5>
+            <h5 class="mt-4 mb-3">Correction détaillée</h5>
 
             @foreach($resultat['corrections'] as $i => $c)
-            <div class="card card-qcm mb-3">
-                <div class="card-body">
-                    <p class="text-muted mb-1">Question {{ $i + 1 }}</p>
-                    <h6 class="mb-3">{{ $c['texte'] }}</h6>
+            <div class="n-panel mt-0 mb-3">
+                <p class="mb-1" style="color:var(--muted)">Question {{ $i + 1 }}</p>
+                <h6 class="mb-3">{{ $c['texte'] }}</h6>
 
-                    @foreach($c['options'] as $k => $opt)
-                        @if($k === $c['correcte'])
-                            <div class="answer-correct">
-                                ✔ {{ $opt }}
-                                @if($k === $c['choix']) <small>(votre réponse)</small> @endif
-                            </div>
-                        @elseif($k === $c['choix'])
-                            <div class="answer-wrong">✘ {{ $opt }} <small>(votre réponse)</small></div>
-                        @else
-                            <div class="answer-neutral">{{ $opt }}</div>
-                        @endif
-                    @endforeach
-                </div>
+                @foreach($c['options'] as $k => $opt)
+                    @if($k === $c['correcte'])
+                        <div class="n-ans ok">
+                            <i class="bi bi-check-circle-fill" style="color:#4ade80"></i> {{ $opt }}
+                            @if($k === $c['choix']) <small>(votre réponse)</small> @endif
+                        </div>
+                    @elseif($k === $c['choix'])
+                        <div class="n-ans bad">
+                            <i class="bi bi-x-circle-fill" style="color:#f87171"></i> {{ $opt }} <small>(votre réponse)</small>
+                        </div>
+                    @else
+                        <div class="n-ans">{{ $opt }}</div>
+                    @endif
+                @endforeach
             </div>
             @endforeach
         @else
-            <div class="alert alert-info">
-                Les bonnes réponses ne sont pas affichées pour les examens.
+            <div class="n-panel mt-3 text-center" style="color:var(--muted)">
+                <i class="bi bi-info-circle"></i> Les bonnes réponses ne sont pas affichées pour les examens.
             </div>
         @endif
 
