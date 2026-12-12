@@ -18,10 +18,14 @@ class ResultatController extends Controller
             ->get(['id', 'titre']);
 
         // QCM sélectionné (facultatif)
-        $qcmId = request()->query('qcm_id');
+        $qcmId = request()->query('qcm_id', request()->query('qcm'));
 
-        $qcm = null;
-        $resultats = collect();
+$qcm = null;
+$resultats = collect();
+
+if (!$qcmId) {
+    $qcmId = $mesQcm->first()?->id;
+}
 
         if ($qcmId) {
             $qcm = Exam::where('user_id', $professeurId)

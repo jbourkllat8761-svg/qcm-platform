@@ -72,7 +72,7 @@
             </div>
         </div>
         <div class="col-lg-4">
-            <select class="n-input" onchange="location.href='/professeur/resultats?qcm=' + this.value">
+            <select class="n-input" onchange="location.href='/professeur/resultats?qcm_id=' + this.value">
                 @foreach($mesQcm as $m)
                     <option value="{{ $m['id'] }}" {{ $m['id'] == $qcm['id'] ? 'selected' : '' }}>{{ $m['titre'] }}</option>
                 @endforeach

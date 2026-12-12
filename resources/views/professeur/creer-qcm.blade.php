@@ -160,7 +160,7 @@
             <div class="form-check student-row" data-search="{{ strtolower($e['nom'].' '.$e['email']) }}">
                 <input type="checkbox" class="form-check-input student-check"
                        name="etudiants[]" value="{{ $e['id'] }}" id="etu{{ $e['id'] }}"
-                       {{ in_array($e['id'], $qcm['etudiants'] ?? []) ? 'checked' : '' }}>
+                       {{ collect($qcm['etudiants'] ?? [])->contains('id', $e['id']) ? 'checked' : '' }}>
                 <label class="form-check-label" for="etu{{ $e['id'] }}">
                     {{ $e['nom'] }} <small>({{ $e['email'] }})</small>
                 </label>
