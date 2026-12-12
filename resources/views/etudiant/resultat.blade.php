@@ -41,7 +41,7 @@
             <div class="d-flex justify-content-center flex-wrap gap-2">
                 <a href="/etudiant/dashboard" class="n-btn n-btn-outline">Retour à mes QCM</a>
                 @if($resultat['type'] === 'Exercice')
-                    <a href="/etudiant/qcm/2" class="n-btn"><i class="bi bi-arrow-repeat"></i> Refaire l'exercice</a>
+                    <a href="/etudiant/qcm/{{ $resultat['id'] ?? 2 }}" class="n-btn"><i class="bi bi-arrow-repeat"></i> Refaire l'exercice</a>
                 @endif
             </div>
         </div>

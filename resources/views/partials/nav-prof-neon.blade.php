@@ -10,4 +10,3 @@
 <a href="/professeur/resultats" class="n-link {{ request()->is('professeur/resultats') ? 'active' : '' }}">
     <i class="bi bi-bar-chart-fill"></i> Résultats
 </a>
-<a href="#" class="n-link"><i class="bi bi-gear-fill"></i> Paramètres</a>

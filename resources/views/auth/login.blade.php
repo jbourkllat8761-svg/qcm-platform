@@ -18,18 +18,16 @@
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
-        body {
-            min-height: 100vh;
-            font-family: "Poppins", "Segoe UI", sans-serif;
-            color: var(--text);
-            background:
-                linear-gradient(rgba(3, 19, 17, .5), rgba(3, 19, 17, .75)),
-                url('{{ asset('images/bg-waves.jpg') }}') center / cover fixed;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 1.5rem;
-        }
+      body {
+    min-height: 100vh;
+    font-family: "Poppins", "Segoe UI", sans-serif;
+    color: var(--text);
+    background: #031311 url('{{ asset('images/bg-waves.jpg') }}') center / cover fixed;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+}
 
         .shell {
             width: 100%;
@@ -167,9 +165,32 @@
             .brand-side .logo { margin: 0 auto; width: min(320px, 90%); }
             .brand-side h2, .brand-side .art { display: none; }
         }
+        .hint { text-align: center; color: var(--muted); font-size: .85rem; margin-top: .9rem; }
+        .bg-video {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -2;
+}
+.bg-overlay {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(rgba(3, 19, 17, .5), rgba(3, 19, 17, .78));
+    z-index: -1;
+}
+@media (prefers-reduced-motion: reduce) {
+    .bg-video { display: none; }
+}
     </style>
 </head>
 <body>
+    <video class="bg-video" autoplay muted loop playsinline preload="auto"
+       poster="{{ asset('images/bg-waves.jpg') }}">
+    <source src="{{ asset('videos/login.mp4') }}" type="video/mp4">
+</video>
+<div class="bg-overlay"></div>
 <div class="shell">
 
     {{-- Côté marque --}}
@@ -206,8 +227,10 @@
             <div class="field">
                 <div class="input-wrap @error('email') invalid @enderror">
                     <i class="bi bi-envelope"></i>
-                    <input type="email" name="email" placeholder="Email académique"
-                           value="{{ old('email') }}" required autofocus>
+                    <input type="email" name="email" placeholder="Ex: j.nom1234@..."
+       value="{{ old('email') }}" required autofocus autocomplete="username"
+       pattern="[^\s@]+@[^\s@]+"
+       title="Entrez votre email académique (ex: j.nom1234@...)">
                 </div>
                 @error('email') <div class="error-msg">{{ $message }}</div> @enderror
             </div>
@@ -236,6 +259,7 @@
                 <span id="btnText">Se connecter</span> <i class="bi bi-arrow-right"></i>
             </button>
         </form>
+        <p class="hint">Utilisez votre email académique pour accéder à votre espace.</p>
 
         <div class="divider">Ou</div>
 

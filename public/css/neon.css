@@ -12,6 +12,7 @@
     --ok: #22c55e;
 }
 
+
 body.neon-body {
     margin: 0;
     min-height: 100vh;
@@ -21,6 +22,7 @@ body.neon-body {
         linear-gradient(rgba(3, 19, 17, .72), rgba(3, 19, 17, .88)),
         url('../images/bg-waves.jpg') center / cover fixed;
 }
+
 
 /* ===== Sidebar ===== */
 .n-side {
@@ -69,7 +71,11 @@ body.neon-body {
 }
 
 .n-profile {
-    margin-top: auto;
+    width: 100%;
+    color: var(--text);
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
     display: flex;
     align-items: center;
     gap: .7rem;
@@ -119,7 +125,6 @@ body.neon-body {
 .n-search input:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(45, 212, 191, .2); }
 
 .n-top-right { display: flex; align-items: center; gap: 1rem; }
-.n-bell { color: var(--text); font-size: 1.3rem; background: none; border: 0; }
 .n-user { background: none; border: 0; padding: 0; }
 .n-user .n-avatar { width: 42px; height: 42px; }
 .n-user.dropdown-toggle::after { display: none; }
@@ -289,7 +294,7 @@ select.n-input option { background: #06201d; color: #fff; }
     .n-brand { margin: 0; font-size: 1.15rem; white-space: nowrap; }
     .n-nav { flex-direction: row; }
     .n-link { white-space: nowrap; padding: .5rem .8rem; }
-    .n-profile { display: none; }
+    .n-side .dropup { display: none; }
     .n-main { margin-left: 0; }
     .n-top, .n-content { padding-left: 1rem; padding-right: 1rem; }
     .n-table-wrap { overflow-x: auto; }
@@ -588,3 +593,8 @@ select.n-input {
     transition: .15s;
 }
 .n-tab:hover, .n-tab.active { background: var(--teal); color: #032622; border-color: var(--teal); }
+.n-side .dropup { margin-top: auto; }
+.n-side .dropdown-menu { width: 100%; }
+.n-profile.dropdown-toggle::after { display: none; }
+.n-profile:hover { border-color: var(--teal); }
+.top-hide { display: none !important; }

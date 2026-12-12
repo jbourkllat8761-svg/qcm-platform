@@ -112,6 +112,7 @@ Route::get('/etudiant/qcm/{id}/resultat', function ($id) {
     $type = ($id == 1) ? 'Examen' : 'Exercice';
 
     $resultat = [
+        'id' => (int) $id,
         'titre' => $type === 'Examen' ? 'Examen Java' : 'QCM 1 Laravel',
         'type' => $type,
         'note' => 16,
