@@ -33,7 +33,8 @@ class User extends Authenticatable
 
     public function examsAutorises(): BelongsToMany
     {
-        return $this->belongsToMany(Exam::class, 'exam_student')->withTimestamps();
+        return $this->belongsToMany(Exam::class, 'exam_student')
+            ->withTimestamps();
     }
 
     public function attempts(): HasMany

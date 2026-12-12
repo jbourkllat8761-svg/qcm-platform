@@ -42,7 +42,8 @@ class Exam extends Model
 
     public function etudiants(): BelongsToMany
     {
-        return $this->belongsToMany(User::class, 'exam_student')->withTimestamps();
+        return $this->belongsToMany(User::class, 'exam_student')
+            ->withTimestamps();
     }
 
     public function attempts(): HasMany
