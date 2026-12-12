@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -11,33 +12,27 @@ class Exam extends Model
 {
     protected $fillable = [
         'user_id',
-        'title',
-        'description',
-        'subject',
+        'titre',
+        'matiere',
         'type',
-        'duration',
-        'start_at',
-        'end_at',
-        'max_attempts',
-        'shuffle_questions',
-        'shuffle_options',
-        'show_correct_answers',
+        'description',
+        'duree',
+        'date_debut',
+        'date_fin',
+        'tentatives',
     ];
 
     protected function casts(): array
     {
         return [
-            'start_at' => 'datetime',
-            'end_at' => 'datetime',
-            'shuffle_questions' => 'boolean',
-            'shuffle_options' => 'boolean',
-            'show_correct_answers' => 'boolean',
+            'date_debut' => 'datetime',
+            'date_fin' => 'datetime',
         ];
     }
 
-    public function user(): BelongsTo
+    public function professeur(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'user_id');
     }
 
     public function questions(): HasMany
@@ -45,13 +40,18 @@ class Exam extends Model
         return $this->hasMany(Question::class);
     }
 
+    public function etudiants(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'exam_student')->withTimestamps();
+    }
+
     public function attempts(): HasMany
     {
         return $this->hasMany(ExamAttempt::class);
     }
 
-    public function students(): BelongsToMany
+    protected function noteTotale(): Attribute
     {
-        return $this->belongsToMany(Student::class, 'exam_student');
+        return Attribute::get(fn () => (float) $this->questions()->sum('note'));
     }
 }

@@ -9,27 +9,28 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class ExamAttempt extends Model
 {
     protected $fillable = [
-        'student_id',
         'exam_id',
-        'attempt_number',
+        'user_id',
         'started_at',
-        'submitted_at',
-        'score',
-        'status',
+        'finished_at',
+        'note',
+        'statut',
+        'auto_submitted',
+        'warnings',
+        'ordre_questions',
+        'ordre_options',
     ];
 
     protected function casts(): array
     {
         return [
             'started_at' => 'datetime',
-            'submitted_at' => 'datetime',
-            'score' => 'decimal:2',
+            'finished_at' => 'datetime',
+            'note' => 'decimal:2',
+            'auto_submitted' => 'boolean',
+            'ordre_questions' => 'array',
+            'ordre_options' => 'array',
         ];
-    }
-
-    public function student(): BelongsTo
-    {
-        return $this->belongsTo(Student::class);
     }
 
     public function exam(): BelongsTo
@@ -37,8 +38,18 @@ class ExamAttempt extends Model
         return $this->belongsTo(Exam::class);
     }
 
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
     public function answers(): HasMany
     {
         return $this->hasMany(StudentAnswer::class, 'attempt_id');
+    }
+
+    public function events(): HasMany
+    {
+        return $this->hasMany(AttemptEvent::class, 'attempt_id');
     }
 }

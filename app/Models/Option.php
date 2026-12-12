@@ -2,13 +2,14 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
+#[Hidden(['is_correct'])]
 class Option extends Model
 {
-    protected $fillable = ['question_id', 'option_text', 'is_correct'];
+    protected $fillable = ['question_id', 'texte', 'is_correct', 'ordre'];
 
     protected function casts(): array
     {
@@ -20,10 +21,5 @@ class Option extends Model
     public function question(): BelongsTo
     {
         return $this->belongsTo(Question::class);
-    }
-
-    public function studentAnswers(): HasMany
-    {
-        return $this->hasMany(StudentAnswer::class);
     }
 }

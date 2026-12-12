@@ -8,12 +8,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Question extends Model
 {
-    protected $fillable = ['exam_id', 'question_text', 'points'];
+    protected $fillable = ['exam_id', 'texte', 'note', 'ordre'];
 
     protected function casts(): array
     {
         return [
-            'points' => 'decimal:2',
+            'note' => 'decimal:2',
         ];
     }
 
@@ -27,7 +27,7 @@ class Question extends Model
         return $this->hasMany(Option::class);
     }
 
-    public function studentAnswers(): HasMany
+    public function answers(): HasMany
     {
         return $this->hasMany(StudentAnswer::class);
     }

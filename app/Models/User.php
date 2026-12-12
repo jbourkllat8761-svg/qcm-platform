@@ -2,11 +2,11 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -18,11 +18,6 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
@@ -34,5 +29,25 @@ class User extends Authenticatable
     public function exams(): HasMany
     {
         return $this->hasMany(Exam::class);
+    }
+
+    public function examsAutorises(): BelongsToMany
+    {
+        return $this->belongsToMany(Exam::class, 'exam_student')->withTimestamps();
+    }
+
+    public function attempts(): HasMany
+    {
+        return $this->hasMany(ExamAttempt::class);
+    }
+
+    public function estProfesseur(): bool
+    {
+        return $this->role === 'professeur';
+    }
+
+    public function estEtudiant(): bool
+    {
+        return $this->role === 'etudiant';
     }
 }
