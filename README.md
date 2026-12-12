@@ -56,3 +56,30 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## Base de données (EasyQCM)
+
+### Installation
+
+1. `composer install`
+2. `copy .env.example .env`
+3. `php artisan key:generate`
+4. Démarrer Apache et MySQL dans XAMPP.
+5. Créer la base `easyqcm` (interclassement `utf8mb4_unicode_ci`) dans phpMyAdmin.
+6. `php artisan migrate:fresh --seed`
+
+### Comptes de test
+
+Mot de passe commun : `password`
+
+| Nom | E-mail | Rôle |
+|---|---|---|
+| Professeur Test | prof@est.ma | professeur |
+| Aya Benali | aya.benali@est.ma | etudiant |
+| Youssef Idrissi | youssef.idrissi@est.ma | etudiant |
+| Salma Fassi | salma.fassi@est.ma | etudiant |
+| Omar Alaoui | omar.alaoui@est.ma | etudiant |
+
+### Tables
+
+users, exams, questions, options, exam_student, exam_attempts, student_answers, attempt_events.
