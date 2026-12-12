@@ -9,25 +9,22 @@ return new class extends Migration
     /**
      * Run the migrations.
      */
-    public function up(): void
-    {
+    public function up(): void{
         Schema::create('exams', function (Blueprint $table) {
     $table->id();
     $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-    $table->string('title');
+    $table->string('titre', 255);
+    $table->string('matiere', 100);
+    $table->enum('type', ['Exercice', 'Examen'])->index();
     $table->text('description')->nullable();
-    $table->string('subject')->nullable();
-    $table->enum('type', ['exercice', 'examen']);
-    $table->unsignedInteger('duration')->nullable();
-    $table->dateTime('start_at')->nullable();
-    $table->dateTime('end_at')->nullable();
-    $table->unsignedInteger('max_attempts')->nullable();
-    $table->boolean('shuffle_questions')->default(false);
-    $table->boolean('shuffle_options')->default(false);
-    $table->boolean('show_correct_answers')->default(false);
+    $table->unsignedSmallInteger('duree')->nullable();
+    $table->dateTime('date_debut')->nullable();
+    $table->dateTime('date_fin')->nullable();
+    $table->unsignedSmallInteger('tentatives')->nullable();
     $table->timestamps();
 });
-    }
+   
+}
 
     /**
      * Reverse the migrations.

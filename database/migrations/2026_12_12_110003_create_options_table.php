@@ -11,11 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('student_answers', function (Blueprint $table) {
+    Schema::create('options', function (Blueprint $table) {
     $table->id();
-    $table->foreignId('attempt_id')->constrained('exam_attempts')->cascadeOnDelete();
     $table->foreignId('question_id')->constrained()->cascadeOnDelete();
-    $table->foreignId('option_id')->constrained()->cascadeOnDelete();
+    $table->string('texte', 500);
+    $table->boolean('is_correct')->default(false);
+    $table->unsignedSmallInteger('ordre')->default(0);
     $table->timestamps();
 });
     }
@@ -25,6 +26,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('student_answers');
+        Schema::dropIfExists('options');
     }
 };

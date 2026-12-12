@@ -11,11 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('questions', function (Blueprint $table) {
+   Schema::create('questions', function (Blueprint $table) {
     $table->id();
     $table->foreignId('exam_id')->constrained()->cascadeOnDelete();
-    $table->text('question_text');
-    $table->decimal('points', 5, 2)->default(1);
+    $table->text('texte');
+    $table->decimal('note', 5, 2)->default(1);
+    $table->unsignedSmallInteger('ordre')->default(0);
     $table->timestamps();
 });
     }
