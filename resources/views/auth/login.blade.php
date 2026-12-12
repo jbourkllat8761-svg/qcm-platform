@@ -202,7 +202,7 @@
 
     {{-- Carte de connexion --}}
     <div class="card">
-        <h1>Bienvenue ! 👋</h1>
+        <h1>Bienvenue </h1>
         <p class="sub">Connectez-vous à votre compte</p>
 
         @if(request()->is('admin/*'))

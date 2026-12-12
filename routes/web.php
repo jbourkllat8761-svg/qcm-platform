@@ -1,245 +1,150 @@
 <?php
-use Illuminate\Http\Request;
+
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Log;
-Route::get('/', function () {
-    return redirect('/login');
-});
-Route::get('/login', function () {
-    return view('auth.login');
-});
-Route::get('/professeur/dashboard', function () {
-       $stats = [
-        'qcm' => 8,
-        'etudiants' => 3,
-        'participants' => 5,
-        'resultats' => 42,
-    ];
-    $qcms = [
-        ['id' => 1, 'titre' => 'Examen Java',  'matiere' => 'Java',    'type' => 'Examen',   'date' => '10/12/2026', 'participants' => 18],
-        ['id' => 2, 'titre' => 'QCM 1 Laravel', 'matiere' => 'Laravel', 'type' => 'Exercice', 'date' => '03/12/2026', 'participants' => 24],
-        ['id' => 3, 'titre' => 'QCM Réseaux',  'matiere' => 'Réseaux', 'type' => 'Exercice', 'date' => '28/11/2026', 'participants' => 0],
-    ];
-    return view('professeur.dashboard', compact('stats', 'qcms'));
-});
 
-Route::get('/etudiant/dashboard', function () {
-    $stats = ['moyenne' => 14.83, 'meilleur' => 19, 'taux' => 67];
-    $qcms = [
-        ['id' => 1, 'titre' => 'Examen Java',    'matiere' => 'Java',    'type' => 'Examen',   'duree' => '45 min', 'statut' => 'disponible'],
-        ['id' => 2, 'titre' => 'QCM 1',          'matiere' => 'Laravel', 'type' => 'Exercice', 'duree' => 'Libre',  'statut' => 'disponible'],
-        ['id' => 3, 'titre' => 'QCM 2',          'matiere' => 'Réseaux', 'type' => 'Exercice', 'duree' => '20 min', 'statut' => 'termine'],
-        ['id' => 4, 'titre' => 'Examen Réseaux', 'matiere' => 'Réseaux', 'type' => 'Examen',   'duree' => '60 min', 'statut' => 'ferme'],
-    ];
-    return view('etudiant.dashboard', compact('stats', 'qcms'));
-});
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ProfesseurController;
+use App\Http\Controllers\ExamController;
+use App\Http\Controllers\ResultatController;
+use App\Http\Controllers\EtudiantController;
+use App\Http\Controllers\AttemptController;
 
 
-Route::get('/etudiant/qcm/{id}', function ($id) {
-    $qcm = [
-        'id' => $id,
-        'titre' => 'Examen Java',
-        'type' => 'Examen',
-        'duree' => 1, // en minutes (null = pas de timer, pour un exercice)
-        'questions' => [
-            ['id' => 1, 'texte' => 'Quel mot-clé permet d\'hériter d\'une classe en Java ?', 'options' => [
-                ['id' => 1, 'texte' => 'extends'],
-                ['id' => 2, 'texte' => 'implements'],
-                ['id' => 3, 'texte' => 'inherits'],
-                ['id' => 4, 'texte' => 'super'],
-            ]],
-            ['id' => 2, 'texte' => 'Quelle méthode est le point d\'entrée d\'un programme Java ?', 'options' => [
-                ['id' => 5, 'texte' => 'start()'],
-                ['id' => 6, 'texte' => 'main()'],
-                ['id' => 7, 'texte' => 'run()'],
-            ]],
-            ['id' => 3, 'texte' => 'Quel type permet de stocker un nombre décimal ?', 'options' => [
-                ['id' => 8, 'texte' => 'int'],
-                ['id' => 9, 'texte' => 'boolean'],
-                ['id' => 10, 'texte' => 'double'],
-                ['id' => 11, 'texte' => 'char'],
-            ]],
-        ],
-    ];
-    return view('etudiant.passer-qcm', compact('qcm'));
-});
+/*
+|--------------------------------------------------------------------------
+| Routes publiques
+|--------------------------------------------------------------------------
+*/
 
-Route::post('/etudiant/qcm/{id}/soumettre', function (Request $request, $id) {
-    // Temporaire : P3 fera la vraie correction
-    return redirect('/etudiant/qcm/' . $id . '/resultat');
-});
-Route::post('/etudiant/qcm/{id}/evenement', function (Request $request, $id) {
-    // Temporaire : P3 enregistrera ça dans la base
-    Log::info('Événement examen', ['qcm' => $id, 'data' => $request->all()]);
-    return response()->json(['ok' => true]);
-});
-Route::get('/professeur/qcm/create', function () {
-    $etudiants = [
-        ['id' => 1, 'nom' => 'Aya Benali',     'email' => 'aya.benali@est.ma'],
-        ['id' => 2, 'nom' => 'Youssef Idrissi', 'email' => 'youssef.idrissi@est.ma'],
-        ['id' => 3, 'nom' => 'Salma Fassi',    'email' => 'salma.fassi@est.ma'],
-        ['id' => 4, 'nom' => 'Omar Alaoui',    'email' => 'omar.alaoui@est.ma'],
-    ];
-    return view('professeur.creer-qcm', compact('etudiants'));
-});
+// Page d'accueil
+Route::get('/', [AuthController::class, 'home'])
+    ->name('home');
 
-Route::post('/professeur/qcm', function (Request $request) {
-    // Temporaire : P2 fera la vraie validation + sauvegarde
-    Log::info('Nouveau QCM', $request->all());
-    return redirect('/professeur/dashboard')->with('success', 'QCM créé (test) !');
-});
-Route::get('/professeur/resultats', function () {
-    $qcm = ['id' => 1, 'titre' => 'Examen Java', 'note_totale' => 20];
+// Connexion
+Route::get('/login', [AuthController::class, 'showLogin'])
+    ->name('login');
 
-    $resultats = [
-        ['nom' => 'Aya Benali',      'email' => 'aya.benali@est.ma',      'note' => 16,   'bonnes' => 8, 'total' => 10, 'statut' => 'Terminé'],
-        ['nom' => 'Youssef Idrissi', 'email' => 'youssef.idrissi@est.ma', 'note' => 9.5,  'bonnes' => 5, 'total' => 10, 'statut' => 'Terminé'],
-        ['nom' => 'Salma Fassi',     'email' => 'salma.fassi@est.ma',     'note' => 19,   'bonnes' => 9, 'total' => 10, 'statut' => 'Terminé'],
-        ['nom' => 'Omar Alaoui',     'email' => 'omar.alaoui@est.ma',     'note' => null, 'bonnes' => 0, 'total' => 10, 'statut' => 'Non terminé'],
-    ];
+Route::post('/login', [AuthController::class, 'login'])
+    ->name('login.post');
 
-    $mesQcm = [
-        ['id' => 1, 'titre' => 'Examen Java'],
-        ['id' => 2, 'titre' => 'QCM 1 Laravel'],
-        ['id' => 3, 'titre' => 'QCM Réseaux'],
-    ];
+// Connexion administrateur / professeur
+Route::get('/admin/login', [AuthController::class, 'showLogin'])
+    ->name('admin.login');
 
-    return view('professeur.resultats', compact('qcm', 'resultats', 'mesQcm'));
-});
+Route::post('/admin/login', [AuthController::class, 'adminLogin'])
+    ->name('admin.login.post');
 
-Route::get('/etudiant/qcm/{id}/resultat', function ($id) {
-    // Test : id 1 = Examen, autre = Exercice
-    $type = ($id == 1) ? 'Examen' : 'Exercice';
+// Inscription (selon la décision du groupe)
+Route::post('/register', [AuthController::class, 'register'])
+    ->name('register');
 
-    $resultat = [
-        'id' => (int) $id,
-        'titre' => $type === 'Examen' ? 'Examen Java' : 'QCM 1 Laravel',
-        'type' => $type,
-        'note' => 16,
-        'note_totale' => 20,
-        'bonnes' => 8,
-        'total' => 10,
-        'afficher_corrections' => ($type === 'Exercice'),
-        'corrections' => [
-            [
-                'texte' => 'Quel mot-clé permet d\'hériter d\'une classe en Java ?',
-                'options' => ['extends', 'implements', 'inherits', 'super'],
-                'choix' => 0, 'correcte' => 0,
-            ],
-            [
-                'texte' => 'Quelle méthode est le point d\'entrée d\'un programme Java ?',
-                'options' => ['start()', 'main()', 'run()'],
-                'choix' => 2, 'correcte' => 1,
-            ],
-            [
-                'texte' => 'Quel type permet de stocker un nombre décimal ?',
-                'options' => ['int', 'boolean', 'double', 'char'],
-                'choix' => 2, 'correcte' => 2,
-            ],
-        ],
-    ];
 
-    return view('etudiant.resultat', compact('resultat'));
-});
-Route::post('/login', function (Request $request) {
-    // TEMPORAIRE (démo) : P2 le remplacera par la vraie authentification
-    // Si l'email contient "prof" -> dashboard professeur, sinon -> étudiant
-    if (str_contains(strtolower($request->email), 'prof')) {
-        return redirect('/professeur/dashboard');
-    }
-    return redirect('/etudiant/dashboard');
-});
+/*
+|--------------------------------------------------------------------------
+| Routes accessibles aux utilisateurs connectés
+|--------------------------------------------------------------------------
+*/
 
-Route::post('/logout', function () {
-    // TEMPORAIRE : P2 ajoutera la vraie déconnexion
-    return redirect('/login');
-});
-// ===== Pages ajoutées =====
+Route::middleware('auth')->group(function () {
 
-// Modifier un QCM (même formulaire que la création, pré-rempli)
-Route::get('/professeur/qcm/{id}/edit', function ($id) {
-    $qcm = [
-        'id' => $id,
-        'titre' => 'Examen Java',
-        'matiere' => 'Java',
-        'type' => 'Examen',
-        'description' => 'Examen final du module Java.',
-        'duree' => 45,
-        'date_debut' => '2026-12-10T09:00',
-        'date_fin' => '2026-12-10T11:00',
-        'etudiants' => [1, 3],
-        'questions' => [
-            ['texte' => 'Quel mot-clé permet d\'hériter d\'une classe ?', 'note' => 2, 'correct' => 0,
-             'options' => ['extends', 'implements', 'inherits', 'super']],
-            ['texte' => 'Quelle méthode est le point d\'entrée ?', 'note' => 2, 'correct' => 1,
-             'options' => ['start()', 'main()', 'run()']],
-        ],
-    ];
-    $etudiants = [
-        ['id' => 1, 'nom' => 'Aya Benali',      'email' => 'aya.benali@est.ma'],
-        ['id' => 2, 'nom' => 'Youssef Idrissi', 'email' => 'youssef.idrissi@est.ma'],
-        ['id' => 3, 'nom' => 'Salma Fassi',     'email' => 'salma.fassi@est.ma'],
-        ['id' => 4, 'nom' => 'Omar Alaoui',     'email' => 'omar.alaoui@est.ma'],
-    ];
-    return view('professeur.creer-qcm', compact('qcm', 'etudiants'));
-});
+    // Déconnexion
+    Route::post('/logout', [AuthController::class, 'logout'])
+        ->name('logout');
 
-Route::put('/professeur/qcm/{id}', function (Request $request, $id) {
-    // Temporaire : P2 fera la vraie mise à jour
-    Log::info('QCM modifié', ['id' => $id, 'data' => $request->all()]);
-    return redirect('/professeur/dashboard')->with('success', 'QCM modifié (test) !');
-});
 
-// Supprimer un QCM
-Route::delete('/professeur/qcm/{id}', function ($id) {
-    // Temporaire : P2 fera la vraie suppression
-    return redirect('/professeur/dashboard')->with('success', 'QCM supprimé (test) !');
-});
+    /*
+    |--------------------------------------------------------------------------
+    | Espace professeur
+    |--------------------------------------------------------------------------
+    */
 
-// Login admin + inscription (temporaires)
-Route::get('/admin/login', function () {
-    return view('auth.login', ['admin' => true]);
-});
-Route::post('/admin/login', function () {
-    return redirect('/professeur/dashboard');
-});
-Route::post('/register', function () {
-    // Temporaire : P2 créera le vrai compte
-    return redirect('/login');
-});
+    Route::middleware('role:professeur')->group(function () {
 
-// URLs de la colega : redirigées vers nos pages
-Route::get('/admin/dashboard', fn () => redirect('/professeur/dashboard'));
-Route::get('/admin/exams/create', fn () => redirect('/professeur/qcm/create'));
-Route::get('/admin/exams/{id}/edit', fn ($id) => redirect('/professeur/qcm/' . $id . '/edit'));
-Route::get('/admin/notes', fn () => redirect('/professeur/resultats'));
-// Mes QCM (professeur)
-Route::get('/professeur/qcm', function () {
-    $qcms = [
-        ['id' => 1, 'titre' => 'Examen Java',   'matiere' => 'Java',    'type' => 'Examen',   'date' => '10/12/2026', 'participants' => 18],
-        ['id' => 2, 'titre' => 'QCM 1 Laravel', 'matiere' => 'Laravel', 'type' => 'Exercice', 'date' => '03/12/2026', 'participants' => 24],
-        ['id' => 3, 'titre' => 'QCM Réseaux',   'matiere' => 'Réseaux', 'type' => 'Exercice', 'date' => '28/11/2026', 'participants' => 0],
-    ];
-    return view('professeur.mes-qcm', compact('qcms'));
-});
+        // Dashboard professeur
+        Route::get('/professeur/dashboard', [ProfesseurController::class, 'dashboard'])
+            ->name('professeur.dashboard');
 
-// Mes QCM (étudiant)
-Route::get('/etudiant/qcm', function () {
-    $qcms = [
-        ['id' => 1, 'titre' => 'Examen Java',    'matiere' => 'Java',    'type' => 'Examen',   'duree' => '45 min', 'statut' => 'disponible'],
-        ['id' => 2, 'titre' => 'QCM 1',          'matiere' => 'Laravel', 'type' => 'Exercice', 'duree' => 'Libre',  'statut' => 'disponible'],
-        ['id' => 3, 'titre' => 'QCM 2',          'matiere' => 'Réseaux', 'type' => 'Exercice', 'duree' => '20 min', 'statut' => 'termine'],
-        ['id' => 4, 'titre' => 'Examen Réseaux', 'matiere' => 'Réseaux', 'type' => 'Examen',   'duree' => '60 min', 'statut' => 'ferme'],
-    ];
-    return view('etudiant.mes-qcm', compact('qcms'));
-});
+        // Liste des QCM
+        Route::get('/professeur/qcm', [ExamController::class, 'index'])
+            ->name('professeur.qcm.index');
 
-// Résultats (étudiant)
-Route::get('/etudiant/resultats', function () {
-    $resultats = [
-        ['qcm_id' => 3, 'titre' => 'QCM 2',        'matiere' => 'Réseaux', 'type' => 'Exercice', 'note' => 14, 'note_totale' => 20, 'date' => '28/11/2026'],
-        ['qcm_id' => 2, 'titre' => 'QCM 1 Laravel', 'matiere' => 'Laravel', 'type' => 'Exercice', 'note' => 18, 'note_totale' => 20, 'date' => '03/12/2026'],
-        ['qcm_id' => 1, 'titre' => 'Examen Java',   'matiere' => 'Java',    'type' => 'Examen',   'note' => 8,  'note_totale' => 20, 'date' => '10/12/2026'],
-    ];
-    return view('etudiant.mes-resultats', compact('resultats'));
+        // Formulaire de création
+        Route::get('/professeur/qcm/create', [ExamController::class, 'create'])
+            ->name('professeur.qcm.create');
+
+        // Enregistrer un nouveau QCM
+        Route::post('/professeur/qcm', [ExamController::class, 'store'])
+            ->name('professeur.qcm.store');
+
+        // Formulaire de modification
+        Route::get('/professeur/qcm/{id}/edit', [ExamController::class, 'edit'])
+            ->name('professeur.qcm.edit');
+
+        // Modifier un QCM
+        Route::put('/professeur/qcm/{id}', [ExamController::class, 'update'])
+            ->name('professeur.qcm.update');
+
+        // Supprimer un QCM
+        Route::delete('/professeur/qcm/{id}', [ExamController::class, 'destroy'])
+            ->name('professeur.qcm.destroy');
+
+        // Résultats des étudiants
+        Route::get('/professeur/resultats', [ResultatController::class, 'index'])
+            ->name('professeur.resultats');
+
+
+        /*
+         * Anciennes adresses conservées pour compatibilité
+         * avec les liens du front-end.
+         */
+
+        Route::get('/admin/dashboard', [ProfesseurController::class, 'dashboard']);
+
+        Route::get('/admin/exams/create', [ExamController::class, 'create']);
+
+        Route::get('/admin/exams/{id}/edit', [ExamController::class, 'edit']);
+
+        Route::get('/admin/notes', [ResultatController::class, 'index']);
+
+    });
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Espace étudiant
+    |--------------------------------------------------------------------------
+    */
+
+    Route::middleware('role:etudiant')->group(function () {
+
+        // Dashboard étudiant
+        Route::get('/etudiant/dashboard', [EtudiantController::class, 'dashboard'])
+            ->name('etudiant.dashboard');
+
+        // Liste des QCM autorisés
+        Route::get('/etudiant/qcm', [EtudiantController::class, 'index'])
+            ->name('etudiant.qcm.index');
+
+        // Démarrer ou reprendre un QCM
+        Route::get('/etudiant/qcm/{id}', [AttemptController::class, 'show'])
+            ->name('etudiant.qcm.show');
+
+        // Soumettre les réponses
+        Route::post('/etudiant/qcm/{id}/soumettre', [AttemptController::class, 'submit'])
+            ->name('etudiant.qcm.submit');
+
+        // Enregistrer les événements anti-fraude
+        Route::post('/etudiant/qcm/{id}/evenement', [AttemptController::class, 'event'])
+            ->name('etudiant.qcm.event');
+
+        // Afficher le résultat
+        Route::get('/etudiant/qcm/{id}/resultat', [AttemptController::class, 'result'])
+            ->name('etudiant.qcm.result');
+
+        // Liste des résultats de l'étudiant
+        Route::get('/etudiant/resultats', [EtudiantController::class, 'resultats'])
+            ->name('etudiant.resultats');
+
+    });
+
 });

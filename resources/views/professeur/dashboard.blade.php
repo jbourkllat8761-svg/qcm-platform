@@ -16,7 +16,7 @@
     <div class="n-hero-left">
         <div class="n-hero-ico"><i class="bi bi-journal-check"></i></div>
         <div>
-            <h1>Bonjour, Professeur ! 👋</h1>
+            <h1>Bonjour, Professeur </h1>
             <p>Gérez vos QCM facilement et suivez les résultats de vos étudiants.</p>
         </div>
     </div>
