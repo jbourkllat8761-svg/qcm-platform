@@ -261,12 +261,7 @@
         </form>
         <p class="hint">Utilisez votre email académique pour accéder à votre espace.</p>
 
-        <div class="divider">Ou</div>
-
-        <div class="social">
-            <button type="button" disabled title="Bientôt disponible"><i class="bi bi-google"></i> Google</button>
-            <button type="button" disabled title="Bientôt disponible"><i class="bi bi-microsoft"></i> Microsoft</button>
-        </div>
+        
 
         @unless(request()->is('admin/*'))
         <p class="signup">
