@@ -1,85 +1,124 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# EasyQCM
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**Plateforme de gestion des QCM et des examens en ligne**
 
-## About Laravel
+Projet universitaire de Génie Informatique, École Supérieure de Technologie d'Essaouira (EST Essaouira), année 2026/2027.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+EasyQCM permet aux professeurs de créer et organiser des QCM (exercices et examens), et aux étudiants de les passer en ligne avec correction automatique et calcul des notes.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Fonctionnalités
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+**Professeur**
+- Se connecter et accéder à son tableau de bord (statistiques, QCM récents)
+- Créer, modifier et supprimer des QCM (exercices ou examens)
+- Ajouter les questions, les propositions de réponses, la bonne réponse et le barème
+- Définir la durée, la période d'accessibilité et choisir les étudiants autorisés
+- Consulter les résultats des étudiants (note, bonnes réponses, statut)
 
-## Learning Laravel
+**Étudiant**
+- Se connecter et consulter les QCM auxquels il a accès
+- Répondre question par question, revenir en arrière et modifier ses réponses avant de terminer
+- Consulter ses résultats
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+**Règles des QCM**
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+| | Exercice | Examen |
+|---|---|---|
+| Durée | facultative | obligatoire |
+| Tentatives | illimitées | une seule |
+| Correction | automatique, détaillée | automatique, sans afficher les bonnes réponses |
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+- Les questions et les propositions sont mélangées à chaque tentative.
+- Chronomètre avec soumission automatique à la fin du temps.
+- Mesures de prévention contre la fraude pendant les examens : copier/coller et clic droit désactivés, avertissement en cas de changement d'onglet, suivi des événements de navigation.
 
-## Agentic Development
+**Sécurité** : authentification par e-mail et mot de passe, mots de passe hachés, rôles professeur / étudiant, pages protégées selon le rôle, validation des données, protection CSRF, vérification des autorisations d'accès aux examens.
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Technologies
 
-```bash
-composer require laravel/boost --dev
+Laravel (back-end), PHP, MySQL, HTML5, CSS3, JavaScript, Bootstrap, XAMPP, Visual Studio Code, Git et GitHub.
 
-php artisan boost:install
-```
+## Installation
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+**Prérequis** : PHP 8.2 ou plus, Composer, XAMPP (Apache et MySQL).
 
-## Contributing
+1. Cloner le projet :
+   ```bash
+   git clone https://github.com/jbourkllat8761-svg/qcm-platform.git
+   cd qcm-platform
+   ```
+2. Installer les dépendances :
+   ```bash
+   composer install
+   ```
+3. Créer le fichier de configuration et la clé de l'application :
+   ```bash
+   copy .env.example .env
+   php artisan key:generate
+   ```
+   (sous Linux ou macOS : `cp .env.example .env`)
+4. Démarrer **Apache** et **MySQL** dans XAMPP.
+5. Créer une base de données nommée `easyqcm` (interclassement `utf8mb4_unicode_ci`) depuis phpMyAdmin.
+6. Vérifier dans le fichier `.env` :
+   ```
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=easyqcm
+   DB_USERNAME=root
+   DB_PASSWORD=
+   APP_TIMEZONE=Africa/Casablanca
+   ```
+7. Créer les tables et les données de test :
+   ```bash
+   php artisan migrate:fresh --seed
+   ```
+8. Lancer l'application :
+   ```bash
+   php artisan serve
+   ```
+   Puis ouvrir http://127.0.0.1:8000
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Comptes de test
 
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
-
-## Base de données (EasyQCM)
-
-### Installation
-
-1. `composer install`
-2. `copy .env.example .env`
-3. `php artisan key:generate`
-4. Démarrer Apache et MySQL dans XAMPP.
-5. Créer la base `easyqcm` (interclassement `utf8mb4_unicode_ci`) dans phpMyAdmin.
-6. `php artisan migrate:fresh --seed`
-
-### Comptes de test
-
-Mot de passe commun : `password`
+Mot de passe commun : `password` (**uniquement pour le développement et la démonstration**).
 
 | Nom | E-mail | Rôle |
 |---|---|---|
 | Professeur Test | prof@est.ma | professeur |
-| Aya Benali | aya.benali@est.ma | etudiant |
-| Youssef Idrissi | youssef.idrissi@est.ma | etudiant |
-| Salma Fassi | salma.fassi@est.ma | etudiant |
-| Omar Alaoui | omar.alaoui@est.ma | etudiant |
+| Aya Benali | aya.benali@est.ma | étudiant |
+| Youssef Idrissi | youssef.idrissi@est.ma | étudiant |
+| Salma Fassi | salma.fassi@est.ma | étudiant |
+| Omar Alaoui | omar.alaoui@est.ma | étudiant |
 
-### Tables
+## Pages principales
 
-users, exams, questions, options, exam_student, exam_attempts, student_answers, attempt_events.
+| Page | Adresse |
+|---|---|
+| Connexion | `/login` |
+| Connexion administrateur | `/admin/login` |
+| Tableau de bord professeur | `/professeur/dashboard` |
+| Mes QCM (professeur) | `/professeur/qcm` |
+| Créer un QCM | `/professeur/qcm/create` |
+| Résultats des étudiants | `/professeur/resultats` |
+| Tableau de bord étudiant | `/etudiant/dashboard` |
+| Mes QCM (étudiant) | `/etudiant/qcm` |
+| Mes résultats | `/etudiant/resultats` |
+
+## Base de données
+
+Tables : `users`, `exams`, `questions`, `options`, `exam_student`, `exam_attempts`, `student_answers`, `attempt_events`.
+
+- Un professeur crée plusieurs QCM ; un QCM contient plusieurs questions ; une question a plusieurs propositions dont une seule est correcte.
+- Un QCM est accessible à plusieurs étudiants autorisés (`exam_student`).
+- Une tentative (`exam_attempts`) appartient à un étudiant et à un QCM ; elle contient plusieurs réponses (`student_answers`) et les événements anti-fraude détectés (`attempt_events`).
+
+## Organisation de l'équipe
+
+| Rôle | Membre |
+|---|---|
+| Front-end et design | Jamila Bourkllat |
+| Base de données | Hafida Lachifa |
+| Back-end | Hafsa Zouhir |
+
+Travail réalisé avec Git et GitHub : une branche par partie (`front`, `feature/database`, `feature/backend`), fusionnées dans `main` par Pull Request.
