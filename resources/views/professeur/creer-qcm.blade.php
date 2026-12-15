@@ -83,7 +83,7 @@
     </div>
 
     {{-- B + C. Durée, dates, tentatives --}}
-    <div class="n-panel">
+    <div class="n-panel" id="examSettings">
         <div class="n-sec-title"><i class="bi bi-clock-fill"></i> Durée, accessibilité et tentatives</div>
 
         <div class="row g-3">
@@ -137,7 +137,7 @@
     </div>
 
     {{-- E. Étudiants --}}
-    <div class="n-panel">
+    <div class="n-panel" id="studentsSection">
         <div class="n-sec-title"><i class="bi bi-people-fill"></i> Étudiants autorisés</div>
 
         <div class="row g-2 mb-3">
@@ -201,14 +201,37 @@
         return document.querySelector('input[name="type"]:checked').value;
     }
     function applyType() {
-        const isExam = currentType() === 'Examen';
-        dureeInput.required = isExam;
-        dateDebut.required  = isExam;
-        dateFin.required    = isExam;
-        document.getElementById('dureeReq').style.display = isExam ? 'inline' : 'none';
-        document.getElementById('tentativesInfo').value   = isExam ? 'Une seule tentative' : 'Illimitées';
-        document.getElementById('tentativesHidden').value = isExam ? '1' : 'illimite';
-    }
+    const isExam = currentType() === 'Examen';
+
+    document.getElementById('examSettings').style.display =
+        isExam ? '' : 'none';
+
+    document.getElementById('studentsSection').style.display =
+        isExam ? '' : 'none';
+
+    dureeInput.required = isExam;
+    dateDebut.required = isExam;
+    dateFin.required = isExam;
+
+    dureeInput.disabled = !isExam;
+    dateDebut.disabled = !isExam;
+    dateFin.disabled = !isExam;
+
+    document.querySelectorAll('.student-check').forEach(check => {
+        check.disabled = !isExam;
+    });
+
+    document.getElementById('dureeReq').style.display =
+        isExam ? 'inline' : 'none';
+
+    document.getElementById('tentativesInfo').value =
+        isExam ? 'Une seule tentative' : 'Illimitées';
+
+    document.getElementById('tentativesHidden').value =
+        isExam ? '1' : 'illimite';
+
+    updateCount();
+}
     document.querySelectorAll('input[name="type"]').forEach(r => r.addEventListener('change', applyType));
 
     // ===== Questions dynamiques =====
@@ -319,8 +342,12 @@
     const countEl = document.getElementById('selectedCount');
 
     function updateCount() {
-        countEl.textContent = [...checks].filter(c => c.checked).length;
-    }
+    const isExam = currentType() === 'Examen';
+
+    countEl.textContent = isExam
+        ? [...checks].filter(c => c.checked).length
+        : 0;
+}
     checks.forEach(c => c.addEventListener('change', updateCount));
 
     document.getElementById('selectAll').addEventListener('change', e => {
@@ -340,12 +367,19 @@
     });
 
     // ===== Validation avant envoi =====
-    document.getElementById('qcmCreateForm').addEventListener('submit', e => {
-        if (dateDebut.value && dateFin.value && dateFin.value <= dateDebut.value) {
-            e.preventDefault();
-            alert('La date de fermeture doit être après la date d\'ouverture.');
-        }
-    });
+document.getElementById('qcmCreateForm').addEventListener('submit', e => {
+    const isExam = currentType() === 'Examen';
+
+    if (
+        isExam &&
+        dateDebut.value &&
+        dateFin.value &&
+        dateFin.value <= dateDebut.value
+    ) {
+        e.preventDefault();
+        alert('La date de fermeture doit être après la date d\'ouverture.');
+    }
+});
 
     // ===== Initialisation =====
     applyType();

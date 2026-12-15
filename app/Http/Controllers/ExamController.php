@@ -66,7 +66,11 @@ class ExamController extends Controller
 
             $this->saveQuestions($exam, $data['questions']);
 
-            $exam->etudiants()->sync($data['etudiants'] ?? []);
+            if ($data['type'] === 'Examen') {
+    $exam->etudiants()->sync($data['etudiants'] ?? []);
+} else {
+    $exam->etudiants()->sync([]);
+}
         });
 
         return redirect('/professeur/qcm')
@@ -137,7 +141,11 @@ class ExamController extends Controller
                 $this->saveQuestions($qcm, $data['questions']);
             }
 
-            $qcm->etudiants()->sync($data['etudiants'] ?? []);
+            if ($data['type'] === 'Examen') {
+    $qcm->etudiants()->sync($data['etudiants'] ?? []);
+} else {
+    $qcm->etudiants()->sync([]);
+}
         });
 
         return redirect('/professeur/qcm')

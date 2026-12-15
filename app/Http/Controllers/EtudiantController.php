@@ -84,48 +84,58 @@ class EtudiantController extends Controller
     }
 
     // Préparer la liste des QCM et leur statut
-    private function getQcmsEtudiant()
-    {
-        $userId = Auth::id();
-        $now = Carbon::now();
+    
+private function getQcmsEtudiant()
+{
+    $userId = Auth::id();
+    $now = Carbon::now();
 
-        $exams = Exam::whereHas('etudiants', function ($query) use ($userId) {
-                $query->where('users.id', $userId);
-            })
-            ->with([
-                'attempts' => function ($query) use ($userId) {
-                    $query->where('user_id', $userId);
-                },
-            ])
-            ->withCount('questions')
-            ->orderByDesc('created_at')
-            ->get();
+    $exams = Exam::where(function ($query) use ($userId) {
+            $query->where('type', 'Exercice')
+                ->orWhere(function ($q) use ($userId) {
+                    $q->where('type', 'Examen')
+                        ->whereHas('etudiants', function ($studentQuery) use ($userId) {
+                            $studentQuery->where('users.id', $userId);
+                        });
+                });
+        })
+        ->with([
+            'attempts' => function ($query) use ($userId) {
+                $query->where('user_id', $userId);
+            },
+        ])
+        ->withCount('questions')
+        ->orderByDesc('created_at')
+        ->get();
 
-        return $exams->map(function ($exam) use ($now) {
-            $attemptTerminee = $exam->attempts
-                ->contains('statut', 'termine');
+    return $exams->map(function ($exam) use ($now) {
+        $attemptTerminee = $exam->attempts
+            ->contains('statut', 'termine');
 
-            if ($attemptTerminee) {
-                $statut = 'termine';
-            } elseif (
-                ($exam->date_debut && $now->lt($exam->date_debut)) ||
-                ($exam->date_fin && $now->gt($exam->date_fin))
-            ) {
-                $statut = 'ferme';
-            } else {
-                $statut = 'disponible';
-            }
+        if ($exam->type === 'Exercice') {
+            $statut = 'disponible';
+        } elseif ($attemptTerminee) {
+            $statut = 'termine';
+        } elseif (
+            ($exam->date_debut && $now->lt($exam->date_debut)) ||
+            ($exam->date_fin && $now->gt($exam->date_fin))
+        ) {
+            $statut = 'ferme';
+        } else {
+            $statut = 'disponible';
+        }
 
-            return [
-                'id' => $exam->id,
-                'titre' => $exam->titre,
-                'matiere' => $exam->matiere,
-                'type' => $exam->type,
-                'duree' => $exam->duree
-                    ? $exam->duree . ' min'
-                    : 'Libre',
-                'statut' => $statut,
-            ];
-        });
-    }
+        return [
+            'id' => $exam->id,
+            'titre' => $exam->titre,
+            'matiere' => $exam->matiere,
+            'type' => $exam->type,
+            'duree' => $exam->type === 'Exercice'
+                ? 'Libre'
+                : $exam->duree . ' min',
+            'statut' => $statut,
+        ];
+    });
+}
+
 }
